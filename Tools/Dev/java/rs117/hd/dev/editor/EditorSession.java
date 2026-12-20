@@ -42,6 +42,8 @@ public final class EditorSession implements AutoCloseable {
 	private Definitions definitions;
 	private Textures textures;
 	private volatile CacheModels.Index modelCatalog;
+	private volatile int renderWidth = 640;
+	private volatile int renderHeight = 560;
 
 	@FunctionalInterface
 	public interface Preview {
@@ -52,10 +54,28 @@ public final class EditorSession implements AutoCloseable {
 		canvas.setIgnoreRepaint(true);
 		renderHost.setFocusableWindowState(false);
 		renderHost.add(canvas);
-		renderHost.setBounds(-4096, -4096, 640, 560);
+		renderHost.setBounds(-renderWidth, -renderHeight, renderWidth, renderHeight);
+		renderHost.setOpacity(0f);
 		renderHost.setVisible(true);
 		worker = new Thread(() -> run(progress, onReady, onFailure), "117HD editor renderer");
 		worker.start();
+	}
+
+	void resizeRenderHost(int width, int height) {
+		width = Math.max(1, width);
+		height = Math.max(1, height);
+		if (renderWidth == width && renderHeight == height)
+			return;
+		renderWidth = width;
+		renderHeight = height;
+		int newWidth = width, newHeight = height;
+		SwingUtilities.invokeLater(() -> {
+			if (renderHost.isDisplayable()) {
+				renderHost.setBounds(-renderWidth, -renderHeight, renderWidth, renderHeight);
+				renderHost.setSize(newWidth, newHeight);
+				canvas.setSize(newWidth, newHeight);
+			}
+		});
 	}
 
 	public int[] vanillaTexturePixels(int textureId) {

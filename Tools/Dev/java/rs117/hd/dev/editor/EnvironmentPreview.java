@@ -68,6 +68,8 @@ public final class EnvironmentPreview {
 		if (request == failed)
 			return true;
 		try {
+			var targetSize = screen.previewSize();
+			session.resizeRenderHost(targetSize.width, targetSize.height);
 			boolean objects = viewport.objectsVisible();
 			boolean reloaded = request.locationRevision != locationRevision;
 			if (scene == null || reloaded || request.area != requestedArea || !Objects.equals(request.position, requestedPosition)) {

@@ -310,6 +310,10 @@ final class EnvironmentsScreen extends JPanel {
 
 	EditorPreview viewport() { return viewport; }
 
+	java.awt.Dimension previewSize() {
+		return preview.getSize();
+	}
+
 	private void showSceneOptions() {
 		var entry = current();
 		if (entry == null)
