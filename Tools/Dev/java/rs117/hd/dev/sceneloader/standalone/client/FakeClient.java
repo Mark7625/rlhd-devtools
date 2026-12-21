@@ -15,6 +15,7 @@ import net.runelite.api.TextureProvider;
 import net.runelite.api.WorldView;
 import net.runelite.api.hooks.DrawCallbacks;
 import rs117.hd.dev.sceneloader.scene.BuiltScene;
+import rs117.hd.utils.MathUtils;
 
 public final class FakeClient {
 	public static final int ZOOM = 512;
@@ -276,11 +277,11 @@ public final class FakeClient {
 	}
 
 	public int getCameraYaw() {
-		return (int) (cameraYaw / (2 * Math.PI) * 2048) & 2047;
+		return (int) (cameraYaw / MathUtils.JAU_FINE_TO_RAD) & 0x3FFF;
 	}
 
 	public int getCameraPitch() {
-		return (int) (cameraPitch / (2 * Math.PI) * 2048);
+		return (int) (cameraPitch / MathUtils.JAU_FINE_TO_RAD) & 0x3FFF;
 	}
 
 	public void setDrawCallbacks(DrawCallbacks drawCallbacks) {
