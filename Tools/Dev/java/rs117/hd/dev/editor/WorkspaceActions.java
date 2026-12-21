@@ -25,6 +25,7 @@ public final class WorkspaceActions {
 	private final JButton redo = button("redo", null);
 	private final JButton steps = button("history", "0");
 	private final Timer autosave = new Timer(30_000, e -> saveDraft(false));
+	private final Runnable onSettings;
 	private boolean changed;
 	private boolean restoring;
 	private JDialog palette;
@@ -49,11 +50,13 @@ public final class WorkspaceActions {
 		@Override public String toString() { return group + "    " + label + (keys.isEmpty() ? "" : "    " + keys); }
 	}
 
-	public WorkspaceActions(JFrame owner, Supplier<JsonObject> capture, java.util.function.Consumer<JsonObject> restore, JLabel status, String draftName) {
+	public WorkspaceActions(JFrame owner, Supplier<JsonObject> capture, java.util.function.Consumer<JsonObject> restore, JLabel status,
+		String draftName, Runnable onSettings) {
 		this.owner = owner;
 		this.capture = capture;
 		this.restore = restore;
 		this.status = status;
+		this.onSettings = onSettings;
 		this.draft = Path.of(System.getProperty("user.home"), ".runelite", "117hd-devtools", draftName);
 		register("Edit", "Undo", "Ctrl Z", null, this::undo);
 		register("Edit", "Redo", "Ctrl Shift Z", null, this::redo);
@@ -157,6 +160,11 @@ public final class WorkspaceActions {
 		help.setPreferredSize(new Dimension(26, 26));
 		help.addActionListener(e -> showShortcuts());
 		panel.add(help);
+		var settings = button("settings", null);
+		settings.setToolTipText("117 HD settings");
+		settings.getAccessibleContext().setAccessibleName("117 HD settings");
+		settings.addActionListener(e -> onSettings.run());
+		panel.add(settings);
 		return panel;
 	}
 

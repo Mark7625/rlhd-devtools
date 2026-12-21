@@ -41,6 +41,7 @@ public final class EditorSession implements AutoCloseable {
 	private final Thread worker;
 	private Definitions definitions;
 	private Textures textures;
+	private volatile HdSettings settings;
 	private volatile CacheModels.Index modelCatalog;
 	private volatile int renderWidth = 640;
 	private volatile int renderHeight = 560;
@@ -84,6 +85,10 @@ public final class EditorSession implements AutoCloseable {
 
 	public CacheModels.Index modelCatalog() {
 		return modelCatalog;
+	}
+
+	public HdSettings settings() {
+		return settings;
 	}
 
 	/** Rebuilds the shared catalog on the thread that owns the cache. */
@@ -144,7 +149,7 @@ public final class EditorSession implements AutoCloseable {
 			String cache = System.getProperty("rlhd.editor-cache");
 			try (var opened = new Definitions(cache == null ? Definitions.findDefaultCache() : Path.of(cache), true)) {
 				definitions = opened;
-				var settings = new HdSettings();
+				settings = new HdSettings();
 				settings.set("daylightCycle", "DAY");
 				settings.set("shadowMode", "OFF");
 				settings.set("hideUnrelatedAreas", "false");

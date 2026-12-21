@@ -10,6 +10,7 @@ import javax.swing.*;
 import javax.swing.text.JTextComponent;
 import rs117.hd.dev.definitions.DefinitionsScreen;
 import rs117.hd.dev.overrides.ModelOverridesScreen;
+import rs117.hd.dev.sceneloader.standalone.ui.HdConfigPanel;
 
 /** Owns the editor workspaces and routes shared controls to the active one. */
 public final class EditorShell extends EditorWindow {
@@ -25,6 +26,8 @@ public final class EditorShell extends EditorWindow {
 	private final DefinitionsScreen definitions = new DefinitionsScreen();
 	private final EnvironmentsScreen environments = new EnvironmentsScreen();
 	private final WorkspaceActions modelActions, environmentActions;
+	private final EditorSession session;
+	private JDialog settingsDialog;
 	private final JLabel modelStatus = statusLabel();
 	private final JLabel environmentStatus = statusLabel();
 	private final CardLayout statusCards = new CardLayout();
@@ -56,6 +59,7 @@ public final class EditorShell extends EditorWindow {
 
 	private EditorShell(EditorSession session) {
 		setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+		this.session = session;
 		overrides = new ModelOverridesScreen(this, session);
 		body.add(overrides, "overrides");
 		body.add(environments, "environments");
@@ -63,8 +67,9 @@ public final class EditorShell extends EditorWindow {
 		body.add(definitions, "defs");
 
 		modelActions = new WorkspaceActions(this, () -> ModelOverridesScreen.capture(overrides),
-			state -> ModelOverridesScreen.restore(overrides, state), modelStatus, "draft.json");
-		environmentActions = new WorkspaceActions(this, environments::capture, environments::restore, environmentStatus, "environment-draft.json");
+			state -> ModelOverridesScreen.restore(overrides, state), modelStatus, "draft.json", this::showSettings);
+		environmentActions = new WorkspaceActions(this, environments::capture, environments::restore, environmentStatus,
+			"environment-draft.json", this::showSettings);
 		environments.attachActions(environmentActions);
 		var windowCommands = List.of(
 			new WorkspaceActions.Command("Window", "Go to Model Overrides", "", () -> showTab("overrides")),
@@ -184,4 +189,23 @@ public final class EditorShell extends EditorWindow {
 	}
 
 	private void saveOverrides() { ModelOverridesScreen.saveSelected(overrides); }
+
+	private void showSettings() {
+		if (settingsDialog != null && settingsDialog.isVisible()) {
+			settingsDialog.dispose();
+			return;
+		}
+		var panel = new HdConfigPanel(session.settings().asConfig(), this::settingChanged);
+		panel.setPreferredSize(new java.awt.Dimension(380, 560));
+		settingsDialog = EditorModal.builder(this, "117 HD settings")
+			.content(panel)
+			.topOffsetPercent(8)
+			.open();
+	}
+
+	private void settingChanged(java.lang.reflect.Method method, String value) {
+		var item = method.getAnnotation(net.runelite.client.config.ConfigItem.class);
+		String key = item == null ? method.getName() : item.keyName();
+		session.settings().change(method.getName(), key, value);
+	}
 }
