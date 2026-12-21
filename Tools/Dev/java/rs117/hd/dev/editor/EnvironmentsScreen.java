@@ -314,6 +314,14 @@ final class EnvironmentsScreen extends JPanel {
 		return preview.getSize();
 	}
 
+	float[] previewDpiScale() {
+		var gc = preview.getGraphicsConfiguration();
+		if (gc == null)
+			return new float[] { 1, 1 };
+		var t = gc.getDefaultTransform();
+		return new float[] { (float) t.getScaleX(), (float) t.getScaleY() };
+	}
+
 	private void showSceneOptions() {
 		var entry = current();
 		if (entry == null)
